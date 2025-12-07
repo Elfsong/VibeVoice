@@ -322,7 +322,7 @@ class StreamingTTSService:
             audio_streamer.end()
             thread.join()
             if errors:
-                emit("generation_error", message=str(errors[0]))
+                emit("generation_error", message="An error occurred during generation.")
                 raise errors[0]
 
     def chunk_to_pcm16(self, chunk: np.ndarray) -> bytes:
@@ -376,8 +376,11 @@ async def websocket_stream(ws: WebSocket) -> None:
         cfg_scale = 1.5
     try:
         inference_steps = int(steps_param) if steps_param is not None else None
-        if inference_steps is not None and inference_steps <= 0:
-            inference_steps = None
+        if inference_steps is not None:
+            if inference_steps <= 0:
+                inference_steps = None
+            elif inference_steps > 50:
+                inference_steps = 50
     except ValueError:
         inference_steps = None
 
